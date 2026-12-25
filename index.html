@@ -14,7 +14,9 @@
 h2{font-size:17px;letter-spacing:1px;margin:0 0 12px}h3{font-size:15px;margin:0}label{display:block;color:#b9d4e8;font-size:12px;margin:13px 0 7px}
 input,select{width:100%;background:#050b13;color:var(--text);border:1px solid #1b405b;border-radius:10px;padding:13px;font-size:14px;outline:none}input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 2px #00b7ff22}
 .btn{width:100%;border:0;border-radius:10px;padding:13px 15px;margin-top:12px;background:linear-gradient(90deg,#087cff,#00b7ff);color:white;font-weight:800;letter-spacing:.5px;cursor:pointer}.btn:disabled{opacity:.55}.btn.secondary{background:#102237;border:1px solid #1b5275;color:#cceeff}.btn.danger{background:#391522;border:1px solid #7a2940;color:#ffdce4}.btn.small{width:auto;padding:8px 10px;margin:0;font-size:11px}
-.status{padding:11px;border-radius:9px;margin-top:12px;font-size:13px;white-space:pre-wrap}.ok{background:#0d3028;color:#8af0c8;border:1px solid #17644d}.err{background:#35131d;color:#ffb6c3;border:1px solid #783044}
+.status{padding:11px;border-radius:9px;margin-top:12px;font-size:13px;white-space:pre-wrap}
+#toast{position:fixed;left:50%;top:60%;transform:translate(-50%,-50%);width:min(88vw,420px);z-index:9999;text-align:center;padding:16px 18px;border-radius:13px;box-shadow:0 12px 40px #000b;font-weight:700;pointer-events:none}.ok{background:#0d3028;color:#8af0c8;border:1px solid #17644d}.err{background:#35131d;color:#ffb6c3;border:1px solid #783044}
+#toast{position:fixed;left:50%;top:62%;transform:translate(-50%,-50%);width:min(90vw,420px);margin:0;text-align:center;z-index:9999;padding:16px 18px;box-shadow:0 12px 40px #000b;font-weight:700}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 2px 16px}.top strong{letter-spacing:3px;color:var(--blue)}.icons{display:flex;gap:7px}.iconbtn{background:#102237;color:#9bdfff;border:1px solid #1b5275;border-radius:9px;padding:9px 11px}
 .welcome{display:flex;align-items:center;justify-content:space-between;gap:10px}.pill,.tag{font-size:10px;color:#8cddff;border:1px solid #17638b;background:#082239;padding:6px 9px;border-radius:20px;white-space:nowrap}
 .toolgrid{display:grid;grid-template-columns:1fr;gap:10px}.tool{background:#091321;border:1px solid #16334b;border-radius:12px;padding:14px}.toolhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.tool p{font-size:12px;color:var(--muted);line-height:1.45;margin:9px 0 2px}
@@ -91,7 +93,26 @@ function msg(el,text,type="ok"){el.textContent=text;el.className="status "+type}
 function toast(text,type="ok"){const el=$("toast");msg(el,text,type);el.classList.remove("hidden");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.add("hidden"),2800)}
 function showOnly(id){["login","admin","app"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
 function showApp(data){session=data;showOnly("app");$("helloText").textContent=`Olá, ${localStorage.getItem("sx_username")||"Jogador"}! Sua KEY foi validada.`;$("typePill").textContent=data.key_type==="exclusive"?"EXCLUSIVA":"NORMAL";const exp=data.expires_at?new Date(data.expires_at).toLocaleString("pt-BR"):"Permanente";$("profileInfo").textContent=`KEY: •••••••••••• | Tipo: ${data.key_type==="exclusive"?"Exclusiva":"Normal"} | Validade: ${exp} | Status: Ativa`;$("username").value=localStorage.getItem("sx_username")||"";$("avatarUrl").value=localStorage.getItem("sx_avatar")||"";renderTools(data.key_type)}
-function renderTools(type){const names=type==="exclusive"?[...normalTools,...exclusiveTools]:normalTools;$("tools").innerHTML="";names.forEach(name=>{const div=document.createElement("div");div.className="tool";const head=document.createElement("div");head.className="toolhead";const h=document.createElement("h3");h.textContent=name;const tag=document.createElement("span");tag.className="tag";tag.textContent="DISPONÍVEL";head.append(h,tag);const p=document.createElement("p");p.textContent=descriptions[name];const btn=document.createElement("button");btn.className="btn secondary";btn.textContent="ABRIR FERRAMENTA";btn.addEventListener("click",()=>openTool(name));div.append(head,p,btn);$("tools").append(div)})}
+function renderTools(type){
+ const names=type==="exclusive"?[...normalTools,...exclusiveTools]:normalTools;
+ $("tools").innerHTML="";
+ const openTools=["Gerador de Sensi","Vin Button","Gerador de HUD"];
+ const activateColors={"FPS Boost":"#087cff","Hz Boost":"#16a36a","Boneco Lento":"#d93652","Otimizar Bateria":"#16a36a","Resfriar GPU":"#087cff","Melhorar Ping":"#d93652","Melhorar Precisão":"#16a36a"};
+ names.forEach(name=>{
+  const div=document.createElement("div");div.className="tool";
+  const head=document.createElement("div");head.className="toolhead";
+  const h=document.createElement("h3");h.textContent=name;
+  const tag=document.createElement("span");tag.className="tag";tag.textContent="DISPONÍVEL";
+  head.append(h,tag);
+  const p=document.createElement("p");p.textContent=descriptions[name];
+  const btn=document.createElement("button");
+  btn.className="btn"+(openTools.includes(name)?" secondary":"");
+  btn.textContent=openTools.includes(name)?"ABRIR FERRAMENTA":"ATIVAR";
+  if(!openTools.includes(name)){btn.style.background=activateColors[name]||"#087cff";btn.style.border="1px solid #ffffff30";btn.style.color="#fff"}
+  btn.addEventListener("click",()=>openTool(name));
+  div.append(head,p,btn);$("tools").append(div);
+ });
+})}
 function openTool(name){if(["Gerador de Sensi","Vin Button","Gerador de HUD"].includes(name)){ $("toolList").classList.add("hidden");$("workspace").classList.remove("hidden");renderWorkspace(name);window.scrollTo({top:0,behavior:"smooth"});return}
 const tips={
 "FPS Boost":"Ferramenta ativada! Feche apps em segundo plano e use gráficos compatíveis. O site não força FPS acima do suportado.",
@@ -116,10 +137,4 @@ $("adminBack").onclick=()=>showOnly("login");
 $("adminEnter").onclick=async()=>{const secret=$("adminSecret").value.trim();if(!secret){msg($("adminMsg"),"Digite a senha administrativa.","err");return}$("adminEnter").disabled=true;try{await api({action:"admin_list"},secret);adminSecretSession=secret;$("adminLogin").classList.add("hidden");$("adminPanel").classList.remove("hidden");await loadKeys()}catch(e){msg($("adminMsg"),e.message,"err")}finally{$("adminEnter").disabled=false}};
 $("createKeyBtn").onclick=async()=>{try{const data=await api({action:"admin_generate",key_type:$("newKeyType").value,duration_hours:Number($("newKeyDuration").value)},adminSecretSession);msg($("createdKey"),"KEY criada:\n"+data.key+"\nCopie e guarde esta KEY.","ok");$("createdKey").classList.remove("hidden");await loadKeys()}catch(e){msg($("createdKey"),e.message,"err");$("createdKey").classList.remove("hidden")}};
 async function loadKeys(){const list=$("keyList");list.textContent="Carregando...";try{const data=await api({action:"admin_list"},adminSecretSession);list.innerHTML="";(data.keys||[]).forEach(k=>{const row=document.createElement("div");row.className="keyrow";const info=document.createElement("div");info.textContent=`Tipo: ${k.key_type} | Duração: ${k.duration_hours===0?"Permanente":k.duration_hours+" h"} | Status: ${k.revoked?"Revogada":k.activated_at?"Ativada":"Disponível"}`;row.append(info);if(!k.revoked){const b=document.createElement("button");b.className="btn danger small";b.textContent="REVOGAR";b.onclick=async()=>{if(!confirm("Revogar esta KEY?"))return;try{await api({action:"admin_revoke",id:k.id},adminSecretSession);await loadKeys()}catch(e){toast(e.message,"err")}};row.append(b)}list.append(row)});if(!(data.keys||[]).length)list.textContent="Nenhuma KEY encontrada."}catch(e){list.textContent=e.message}}
-$("refreshKeys").onclick=loadKeys;$("adminExit").onclick=()=>{adminSecretSession="";$("adminSecret").value="";showOnly("login")};
-$("profileBtn").onclick=()=>togglePanel("profilePanel");$("newsBtn").onclick=()=>togglePanel("newsPanel");$("noticeBtn").onclick=()=>togglePanel("noticePanel");
-function togglePanel(id){["profilePanel","newsPanel","noticePanel"].forEach(x=>$(x).classList.toggle("hidden",x!==id||!$(x).classList.contains("hidden")))}
-$("saveProfile").onclick=()=>{const name=$("username").value.trim();localStorage.setItem("sx_username",name);localStorage.setItem("sx_avatar",$("avatarUrl").value.trim());$("helloText").textContent=`Olá, ${name||"Jogador"}! Sua KEY foi validada.`;toast("Perfil salvo com sucesso!")};
-$("logoutBtn").onclick=()=>{session=null;$("keyInput").value="";$("workspace").classList.add("hidden");$("toolList").classList.remove("hidden");showOnly("login")};
-</script>
-</body></html>
+$("refreshKeys").onclick=loadKeys;$("adminExit").onclick=()=>{adminSecretSe
