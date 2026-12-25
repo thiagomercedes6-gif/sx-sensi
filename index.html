@@ -58,15 +58,42 @@ label{display:block;color:#b9d2e5;font-size:12px;margin:13px 0 7px}input,select{
   </section>
 
   <section id="admin" class="hidden">
-    <div class="top"><strong>SX SENSI ADMIN</strong><button class="btn small secondary" id="backApp">VOLTAR</button></div>
-    <div class="card"><h2>PAINEL ADMINISTRATIVO</h2>
-      <p class="sub">Ações protegidas pelo segredo administrativo configurado no Supabase.</p>
-      <label>Segredo de administrador</label><input id="adminSecret" type="password" placeholder="Digite seu segredo administrativo">
-      <label>Tipo de KEY</label><select id="newType"><option value="normal">Normal — 6 ferramentas</option><option value="exclusive">Exclusiva — 10 ferramentas</option></select>
-      <label>Duração</label><select id="newDuration"><option value="1">1 hora</option><option value="24">1 dia</option><option value="168">7 dias</option><option value="720">30 dias</option><option value="0">Permanente</option></select>
-      <button class="btn" id="createKeyBtn">CRIAR KEY</button><div id="adminMsg" class="status hidden"></div>
-      <button class="btn secondary" id="refreshKeys">ATUALIZAR LISTA DE KEYS</button><div id="keyList" style="margin-top:12px"></div>
+  <div class="top">
+    <strong>SX SENSI ADMIN</strong>
+    <button class="btn small secondary" id="backApp">VOLTAR</button>
+  </div>
+
+  <div class="card">
+    <div id="adminLogin">
+      <h2>LOGIN ADMINISTRATIVO</h2>
+      <p class="sub">Digite seu segredo para acessar o painel.</p>
+      <label>SEGREDO DE ADMINISTRADOR</label>
+      <input id="adminSecret" type="password" placeholder="Digite seu segredo">
+      <button class="btn" id="adminLoginBtn">ENTRAR NO PAINEL</button>
+      <div id="adminLoginMsg" class="status hidden"></div>
     </div>
+
+    <div id="adminPanel" class="hidden">
+      <h2>PAINEL ADMINISTRATIVO</h2>
+      <label>Tipo de KEY</label>
+      <select id="newType">
+        <option value="normal">Normal — 6 ferramentas</option>
+        <option value="exclusive">Exclusiva — 10 ferramentas</option>
+      </select>
+      <label>Duração</label>
+      <select id="newDuration">
+        <option value="1">1 hora</option>
+        <option value="24">1 dia</option>
+        <option value="168">7 dias</option>
+        <option value="720">30 dias</option>
+        <option value="0">Permanente</option>
+      </select>
+      <button class="btn" id="createKeyBtn">CRIAR KEY</button>
+      <div id="adminMsg" class="status hidden"></div>
+      <button class="btn secondary" id="refreshKeys">ATUALIZAR LISTA DE KEYS</button>
+      <div id="keyList" style="margin-top:12px"></div>
+    </div>
+  </div>
   </section>
   <div class="footer">SX SENSI • Preto & Azul Neon</div>
 </div>
@@ -154,7 +181,29 @@ $("noticeBtn").onclick=()=>{hidePanels();$("noticePanel").classList.toggle("hidd
 $("saveProfile").onclick=()=>{const n=$("username").value.trim();if(n)localStorage.setItem("sx_username",n);localStorage.setItem("sx_avatar",$("avatarUrl").value.trim());$("helloText").textContent=`Olá, ${n||"Jogador"}! Sua KEY foi validada.`;showMsg($("profileInfo"),"Perfil salvo neste navegador.","ok")};
 $("logoutBtn").onclick=()=>{session=null;$("app").classList.add("hidden");$("login").classList.remove("hidden");$("keyInput").value="";};
 $("backApp").onclick=()=>{$("admin").classList.add("hidden");if(session)$("app").classList.remove("hidden");else $("login").classList.remove("hidden")};
-$("createKeyBtn").onclick=async()=>{
+$("adminLoginBtn").onclick=async()=>{
+ const secret=$("adminSecret").value.trim();
+
+ if(!secret){
+  showMsg($("adminLoginMsg"),"Digite o segredo administrativo.","err");
+  return;
+ }
+
+ $("adminLoginBtn").disabled=true;
+ $("adminLoginBtn").textContent="VALIDANDO...";
+
+ try{
+  await api({action:"admin_list"},secret);
+  $("adminLogin").classList.add("hidden");
+  $("adminPanel").classList.remove("hidden");
+ }catch(e){
+  showMsg($("adminLoginMsg"),"Acesso negado: "+e.message,"err");
+ }finally{
+  $("adminLoginBtn").disabled=false;
+  $("adminLoginBtn").textContent="ENTRAR NO PAINEL";
+ }
+};
+  $("createKeyBtn").onclick=async()=>{
  const secret=$("adminSecret").value;if(!secret){showMsg($("adminMsg"),"Digite o segredo administrativo.","err");return;}
  try{const data=await api({action:"admin_generate",key_type:$("newType").value,duration_hours:Number($("newDuration").value)},secret);showMsg($("adminMsg"),"KEY criada: "+data.key+" — copie e guarde agora.","ok");await loadKeys();}
  catch(e){showMsg($("adminMsg"),e.message,"err")}
