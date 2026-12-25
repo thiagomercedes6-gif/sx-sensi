@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050a12">
+<title>SX SENSI</title>
+<style>
+:root{--bg:#050912;--panel:#0b1422;--panel2:#0e1c2d;--blue:#08baff;--blue2:#087bff;--text:#eef8ff;--muted:#8ca6bb;--line:#15334c;--red:#ff526b;--green:#25d69a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#06365a 0,transparent 45%),var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+button,input,select{font:inherit}button{cursor:pointer}.wrap{width:min(100% - 28px,760px);margin:auto;padding:22px 0 50px}
+.brand{text-align:center;padding:30px 10px 20px}.logo{width:112px;height:112px;border-radius:28px;border:1px solid #087db5;display:grid;place-items:center;margin:0 auto 15px;background:linear-gradient(145deg,#0b2940,#050912);box-shadow:0 0 32px #008dff40;font-size:30px;font-weight:900;letter-spacing:-3px;color:#21c8ff;text-shadow:0 0 18px #08baff}.brand h1{margin:0;font-size:29px;letter-spacing:4px}.brand p{color:var(--muted);margin:9px 0 0;font-size:12px;letter-spacing:2px}
+.card{background:linear-gradient(150deg,#0d1b2b,#08111d);border:1px solid var(--line);border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 10px 35px #0005}
+h2{font-size:16px;letter-spacing:1.5px;margin:0 0 15px}.sub{color:var(--muted);font-size:13px;line-height:1.5}
+label{display:block;color:#b9d2e5;font-size:12px;margin:13px 0 7px}input,select{width:100%;background:#050d17;border:1px solid #1b3e59;color:var(--text);border-radius:11px;padding:13px;outline:none}input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #08baff18}
+.btn{width:100%;border:0;border-radius:11px;padding:14px 16px;color:#00101b;font-weight:800;background:linear-gradient(90deg,#08baff,#1684ff);margin-top:14px;box-shadow:0 5px 22px #008cff30}.btn.secondary{background:#10283b;color:#bfeaff;border:1px solid #205071;box-shadow:none}.btn.danger{background:#3a1420;color:#ffb9c3;border:1px solid #713041;box-shadow:none}.btn.small{width:auto;padding:9px 12px;margin:0;font-size:12px}
+.hidden{display:none!important}.status{padding:11px 12px;border-radius:10px;background:#0b2231;color:#9bdcff;font-size:13px;margin-top:12px;line-height:1.45}.status.err{background:#321722;color:#ffb9c3}.status.ok{background:#0b2c25;color:#9ff5d7}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.top strong{letter-spacing:2px;color:#8cddff}.icons{display:flex;gap:8px}.iconbtn{width:40px;height:40px;border-radius:50%;background:#0d2031;color:#8bdcff;border:1px solid #1a4563;font-size:17px}
+.welcome{display:flex;align-items:center;justify-content:space-between;gap:12px}.pill{font-size:11px;color:#8bdcff;border:1px solid #1d5a7c;padding:6px 9px;border-radius:99px}
+.tool{padding:16px;border:1px solid #15354f;border-radius:14px;background:#091522;margin:11px 0}.toolhead{display:flex;justify-content:space-between;gap:10px;align-items:center}.tool h3{font-size:14px;margin:0}.tool p{font-size:12px;color:var(--muted);line-height:1.5;margin:9px 0}.tool .result{font-size:13px;color:#9be4ff;white-space:pre-line;margin-top:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.muted{color:var(--muted)}.keyrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #173249;padding:10px 0;font-size:12px}.keyrow span{flex:1;min-width:100px}.tag{font-size:10px;border-radius:20px;padding:4px 7px;background:#102b40;color:#8ddcff}.footer{text-align:center;color:#54758c;font-size:11px;padding:20px}.link{color:#65cfff;text-decoration:none}
+@media(min-width:600px){.toolgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.toolgrid .tool{margin:7px 0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section id="login">
+    <div class="brand"><div class="logo">SX</div><h1>SX SENSI</h1><p>ACESSO EXCLUSIVO</p></div>
+    <div class="card">
+      <h2>ACESSO SX SENSI</h2>
+      <p class="sub">Digite sua KEY para validar o acesso às ferramentas.</p>
+      <label for="keyInput">SUA KEY</label><input id="keyInput" placeholder="SX-XXXX-XXXX-XXXX-XXXX" autocomplete="off">
+      <button class="btn" id="validateBtn">VALIDAR KEY</button>
+      <div id="loginMsg" class="status hidden"></div>
+      <p class="sub" style="text-align:center;margin-top:18px">Precisa de ajuda? <a class="link" href="https://discord.gg/Bd6c9VrwSj" target="_blank" rel="noopener">Suporte no Discord</a></p>
+    </div>
+  </section>
+
+  <section id="app" class="hidden">
+    <div class="top"><strong>SX SENSI</strong><div class="icons">
+      <button class="iconbtn" title="Perfil" id="profileBtn">◉</button>
+      <button class="iconbtn" title="Novidades" id="newsBtn">✦</button>
+      <button class="iconbtn" title="Notificações" id="noticeBtn">♢</button>
+    </div></div>
+    <div class="card welcome"><div><h2 style="margin-bottom:5px">BEM-VINDO AO SX SENSI</h2><div class="sub" id="helloText">Acesso validado.</div></div><span class="pill" id="typePill">KEY</span></div>
+    <div id="profilePanel" class="card hidden"><h2>MEU PERFIL</h2>
+      <label>Nome de usuário</label><input id="username" placeholder="Seu nome">
+      <label>Foto de perfil (URL opcional)</label><input id="avatarUrl" placeholder="https://...">
+      <div class="sub" id="profileInfo" style="margin-top:12px"></div><button class="btn secondary" id="saveProfile">SALVAR PERFIL</button>
+    </div>
+    <div id="newsPanel" class="card hidden"><h2>NOVIDADES</h2><p class="sub">Bem-vindo ao SX SENSI! Novas ferramentas e melhorias serão anunciadas aqui.</p></div>
+    <div id="noticePanel" class="card hidden"><h2>NOTIFICAÇÕES</h2><p class="sub">Você não tem notificações no momento.</p></div>
+    <div class="card"><h2>FERRAMENTAS</h2><p class="sub">Escolha uma ferramenta. Os resultados são orientações e configurações sugeridas; os recursos dependem do suporte do seu aparelho e do próprio Free Fire.</p>
+      <div id="tools" class="toolgrid"></div>
+    </div>
+    <div class="card"><h2>SUPORTE</h2><p class="sub">Entre no servidor oficial para receber ajuda.</p><a class="link" href="https://discord.gg/Bd6c9VrwSj" target="_blank" rel="noopener">Abrir Discord SX SENSI ↗</a><button class="btn secondary" id="logoutBtn">SAIR DA CONTA</button></div>
+  </section>
+
+  <section id="admin" class="hidden">
+    <div class="top"><strong>SX SENSI ADMIN</strong><button class="btn small secondary" id="backApp">VOLTAR</button></div>
+    <div class="card"><h2>PAINEL ADMINISTRATIVO</h2>
+      <p class="sub">Ações protegidas pelo segredo administrativo configurado no Supabase.</p>
+      <label>Segredo de administrador</label><input id="adminSecret" type="password" placeholder="Digite seu segredo administrativo">
+      <label>Tipo de KEY</label><select id="newType"><option value="normal">Normal — 6 ferramentas</option><option value="exclusive">Exclusiva — 10 ferramentas</option></select>
+      <label>Duração</label><select id="newDuration"><option value="1">1 hora</option><option value="24">1 dia</option><option value="168">7 dias</option><option value="720">30 dias</option><option value="0">Permanente</option></select>
+      <button class="btn" id="createKeyBtn">CRIAR KEY</button><div id="adminMsg" class="status hidden"></div>
+      <button class="btn secondary" id="refreshKeys">ATUALIZAR LISTA DE KEYS</button><div id="keyList" style="margin-top:12px"></div>
+    </div>
+  </section>
+  <div class="footer">SX SENSI • Preto & Azul Neon</div>
+</div>
+<script>
+const API_URL = "https://limjbqvuuirrvfzyezvy.supabase.co/functions/v1/dynamic-api";
+const $ = id => document.getElementById(id);
+const normalTools = ["Gerador de Sensi","Vin Button","FPS Boost","Hz Boost","Boneco Lento","Gerador de HUD"];
+const exclusiveTools = ["Otimizar Bateria","Resfriar GPU","Melhorar Ping","Melhorar Precisão"];
+const descriptions = {
+"Gerador de Sensi":"Gera uma sugestão de sensibilidade para você testar e ajustar no jogo.",
+"Vin Button":"Sugestão de tamanho e posição do botão de tiro.",
+"Otimizar Bateria":"Dicas para reduzir consumo em segundo plano sem prometer ganho de desempenho.",
+"Boneco Lento":"Sugestões de controle e treino para movimentos mais estáveis.",
+"FPS Boost":"Ajustes seguros para buscar maior estabilidade de FPS. Não força FPS não suportado.",
+"Hz Boost":"Mostra como conferir e selecionar a maior taxa de atualização suportada pelo aparelho.",
+"Resfriar GPU":"Dicas para reduzir aquecimento. Uma página não consegue resfriar fisicamente a GPU.",
+"Gerador de HUD":"Sugestão de organização de HUD para experimentar.",
+"Melhorar Ping":"Dicas de rede; não garante redução de ping.",
+"Melhorar Precisão":"Exercícios e ajustes para melhorar controle e precisão."
+};
+let session = null;
+let deviceId = localStorage.getItem("sx_device_id");
+if(!deviceId){deviceId = "sxdev-" + crypto.randomUUID();localStorage.setItem("sx_device_id",deviceId);}
+async function api(body, adminSecret){
+  const headers={"Content-Type":"application/json"};
+  if(adminSecret) headers["x-admin-secret"]=adminSecret;
+  const res=await fetch(API_URL,{method:"POST",headers,body:JSON.stringify(body)});
+  let data={};try{data=await res.json()}catch{}
+  if(!res.ok) throw new Error(data.error || `Erro HTTP ${res.status}`);
+  return data;
+}
+function showMsg(el,msg,type=""){el.textContent=msg;el.className="status "+type;el.classList.remove("hidden")}
+function hidePanels(){["profilePanel","newsPanel","noticePanel"].forEach(id=>$(id).classList.add("hidden"))}
+function showApp(data){
+ session=data; $("login").classList.add("hidden");$("admin").classList.add("hidden");$("app").classList.remove("hidden");
+ const name=localStorage.getItem("sx_username")||"Jogador";
+ $("helloText").textContent=`Olá, ${name}! Sua KEY foi validada.`;
+ $("typePill").textContent=data.key_type==="exclusive"?"EXCLUSIVA":"NORMAL";
+ const exp=data.expires_at?new Date(data.expires_at).toLocaleString("pt-BR"):"Permanente";
+ $("profileInfo").textContent=`KEY: •••••••••••• | Tipo: ${data.key_type==="exclusive"?"Exclusiva":"Normal"} | Validade: ${exp} | Status: Ativa`;
+ $("username").value=localStorage.getItem("sx_username")||"";
+ $("avatarUrl").value=localStorage.getItem("sx_avatar")||"";
+ renderTools(data.key_type);
+}
+function renderTools(type){
+ const names=type==="exclusive"?[...normalTools,...exclusiveTools]:normalTools;
+ $("tools").innerHTML="";
+ names.forEach((name,i)=>{
+  const div=document.createElement("div");div.className="tool";
+  const head=document.createElement("div");head.className="toolhead";
+  const h=document.createElement("h3");h.textContent=name;
+  const tag=document.createElement("span");tag.className="tag";tag.textContent="DISPONÍVEL";
+  head.append(h,tag);const p=document.createElement("p");p.textContent=descriptions[name];
+  const btn=document.createElement("button");btn.className="btn secondary";btn.textContent="ABRIR FERRAMENTA";
+  const out=document.createElement("div");out.className="result";
+  btn.addEventListener("click",()=>{out.textContent=toolResult(name);});
+  div.append(head,p,btn,out);$("tools").append(div);
+ });
+}
+function toolResult(name){
+ if(name==="Gerador de Sensi"){
+  const vals=Array.from({length:4},()=>Math.floor(101+Math.random()*100));
+  return `Geral: ${vals[0]}\\nPonto vermelho: ${vals[1]}\\nMira 2x: ${vals[2]}\\nMira 4x: ${vals[3]}\\nAjuste aos poucos conforme seu aparelho e preferência.`;
+ }
+ if(name==="Vin Button")return "Comece testando o botão de tiro entre 45% e 55% de tamanho. Ajuste a posição para o seu conforto.";
+ if(name==="Gerador de HUD")return "Sugestão: mantenha tiro e movimentação ao alcance dos polegares. Teste no modo treinamento antes de usar em partidas.";
+ if(name==="FPS Boost")return "Feche apps em segundo plano, desative gravação desnecessária e use os gráficos compatíveis. Não é possível desbloquear FPS que o aparelho não suporta.";
+ if(name==="Hz Boost")return "Android: Configurações > Tela > Taxa de atualização. Selecione a maior opção disponível no aparelho.";
+ if(name==="Otimizar Bateria")return "Ative o modo de bateria adequado, limite apps em segundo plano e evite jogar enquanto carrega se o aparelho aquecer.";
+ if(name==="Resfriar GPU")return "Feche o jogo por alguns minutos, retire a capinha e jogue em local ventilado. Não coloque o aparelho na geladeira.";
+ if(name==="Melhorar Ping")return "Prefira Wi-Fi estável ou uma boa rede móvel, aproxime-se do roteador e pause downloads. O ping depende também do servidor.";
+ if(name==="Melhorar Precisão")return "Treine puxadas curtas no modo treinamento. Ajuste a sensibilidade gradualmente e mantenha o mesmo HUD por alguns dias.";
+ return "Treine movimentos curtos e consistentes. Ajuste a sensibilidade aos poucos para encontrar seu controle ideal.";
+}
+$("validateBtn").onclick=async()=>{
+ const key=$("keyInput").value.trim();if(!key){showMsg($("loginMsg"),"Digite sua KEY.","err");return;}
+ $("validateBtn").disabled=true;$("validateBtn").textContent="VALIDANDO...";
+ try{const data=await api({action:"validate",key,device_id:deviceId});if(!data.valid)throw new Error(data.error||"KEY não validada.");showApp(data);}
+ catch(e){showMsg($("loginMsg"),e.message,"err");}
+ finally{$("validateBtn").disabled=false;$("validateBtn").textContent="VALIDAR KEY";}
+};
+$("profileBtn").onclick=()=>{hidePanels();$("profilePanel").classList.toggle("hidden")};
+$("newsBtn").onclick=()=>{hidePanels();$("newsPanel").classList.toggle("hidden")};
+$("noticeBtn").onclick=()=>{hidePanels();$("noticePanel").classList.toggle("hidden")};
+$("saveProfile").onclick=()=>{const n=$("username").value.trim();if(n)localStorage.setItem("sx_username",n);localStorage.setItem("sx_avatar",$("avatarUrl").value.trim());$("helloText").textContent=`Olá, ${n||"Jogador"}! Sua KEY foi validada.`;showMsg($("profileInfo"),"Perfil salvo neste navegador.","ok")};
+$("logoutBtn").onclick=()=>{session=null;$("app").classList.add("hidden");$("login").classList.remove("hidden");$("keyInput").value="";};
+$("backApp").onclick=()=>{$("admin").classList.add("hidden");if(session)$("app").classList.remove("hidden");else $("login").classList.remove("hidden")};
+$("createKeyBtn").onclick=async()=>{
+ const secret=$("adminSecret").value;if(!secret){showMsg($("adminMsg"),"Digite o segredo administrativo.","err");return;}
+ try{const data=await api({action:"admin_generate",key_type:$("newType").value,duration_hours:Number($("newDuration").value)},secret);showMsg($("adminMsg"),"KEY criada: "+data.key+" — copie e guarde agora.","ok");await loadKeys();}
+ catch(e){showMsg($("adminMsg"),e.message,"err")}
+};
+async function loadKeys(){
+ const secret=$("adminSecret").value;if(!secret){showMsg($("adminMsg"),"Digite o segredo administrativo.","err");return;}
+ try{const data=await api({action:"admin_list"},secret);$("keyList").innerHTML="";
+  data.keys.forEach(k=>{const row=document.createElement("div");row.className="keyrow";const span=document.createElement("span");span.textContent=`${k.key_type.toUpperCase()} • ${k.duration_hours===0?"Permanente":k.duration_hours+"h"} • ${k.revoked?"Revogada":k.activated_at?"Ativada":"Não ativada"}`;
+   const date=document.createElement("small");date.className="muted";date.textContent=new Date(k.created_at).toLocaleDateString("pt-BR");
+   const btn=document.createElement("button");btn.className="btn small danger";btn.textContent=k.revoked?"REVOGADA":"REVOGAR";btn.disabled=k.revoked;btn.onclick=async()=>{if(!confirm("Revogar esta KEY?"))return;try{await api({action:"admin_revoke",id:k.id},secret);await loadKeys()}catch(e){showMsg($("adminMsg"),e.message,"err")}};
+   row.append(span,date,btn);$("keyList").append(row);
+  });
+ }catch(e){showMsg($("adminMsg"),e.message,"err")}
+}
+$("refreshKeys").onclick=loadKeys;
+// Atalho discreto: toque 5 vezes no título para abrir o painel admin.
+let taps=0,tapTimer;document.querySelector(".top strong").addEventListener("click",()=>{taps++;clearTimeout(tapTimer);tapTimer=setTimeout(()=>taps=0,1600);if(taps>=5){taps=0;$("app").classList.add("hidden");$("login").classList.add("hidden");$("admin").classList.remove("hidden");}});
+</script>
+</body>
+</html>
