@@ -13,10 +13,10 @@
 .card{background:linear-gradient(145deg,#0d1724,#080e17);border:1px solid var(--line);border-radius:17px;padding:18px;margin:14px 0;box-shadow:0 12px 35px #0005}
 h2{font-size:17px;letter-spacing:1px;margin:0 0 12px}h3{font-size:15px;margin:0}label{display:block;color:#b9d4e8;font-size:12px;margin:13px 0 7px}
 input,select{width:100%;background:#050b13;color:var(--text);border:1px solid #1b405b;border-radius:10px;padding:13px;font-size:14px;outline:none}input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 2px #00b7ff22}
-.btn{width:100%;border:0;border-radius:10px;padding:13px 15px;margin-top:12px;background:linear-gradient(90deg,#087cff,#00b7ff);color:white;font-weight:800;letter-spacing:.5px;cursor:pointer}.btn:disabled{opacity:.55}.btn.secondary{background:#102237;border:1px solid #1b5275;color:#cceeff}.btn.danger{background:#391522;border:1px solid #7a2940;color:#ffdce4}.btn.small{width:auto;padding:8px 10px;margin:0;font-size:11px}
+.btn{width:100%;border:0;border-radius:10px;padding:13px 15px;margin-top:12px;background:linear-gradient(90deg,#087cff,#00b7ff);color:white;font-weight:800;letter-spacing:.5px;cursor:pointer}.btn:disabled{opacity:.55}.btn.secondary{background:#102237;border:1px solid #1b5275;color:#cceeff}.btn.danger{background:#391522;border:1px solid #7a2940;color:#ffdce4}.btn.small{width:auto;padding:8px 10px;margin:6px 6px 0 0;font-size:11px}
 .status{padding:11px;border-radius:9px;margin-top:12px;font-size:13px;white-space:pre-wrap}
-#toast{position:fixed;left:50%;top:60%;transform:translate(-50%,-50%);width:min(88vw,420px);z-index:9999;text-align:center;padding:16px 18px;border-radius:13px;box-shadow:0 12px 40px #000b;font-weight:700;pointer-events:none}.ok{background:#0d3028;color:#8af0c8;border:1px solid #17644d}.err{background:#35131d;color:#ffb6c3;border:1px solid #783044}
-#toast{position:fixed;left:50%;top:62%;transform:translate(-50%,-50%);width:min(90vw,420px);margin:0;text-align:center;z-index:9999;padding:16px 18px;box-shadow:0 12px 40px #000b;font-weight:700}
+#toast{position:fixed;left:50%;top:62%;transform:translate(-50%,-50%);width:min(90vw,420px);z-index:9999;text-align:center;padding:16px 18px;border-radius:13px;box-shadow:0 12px 40px #000b;font-weight:700;pointer-events:none}
+.ok{background:#0d3028;color:#8af0c8;border:1px solid #17644d}.err{background:#35131d;color:#ffb6c3;border:1px solid #783044}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 2px 16px}.top strong{letter-spacing:3px;color:var(--blue)}.icons{display:flex;gap:7px}.iconbtn{background:#102237;color:#9bdfff;border:1px solid #1b5275;border-radius:9px;padding:9px 11px}
 .welcome{display:flex;align-items:center;justify-content:space-between;gap:10px}.pill,.tag{font-size:10px;color:#8cddff;border:1px solid #17638b;background:#082239;padding:6px 9px;border-radius:20px;white-space:nowrap}
 .toolgrid{display:grid;grid-template-columns:1fr;gap:10px}.tool{background:#091321;border:1px solid #16334b;border-radius:12px;padding:14px}.toolhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.tool p{font-size:12px;color:var(--muted);line-height:1.45;margin:9px 0 2px}
@@ -86,13 +86,41 @@ const descriptions={
 "Melhorar Ping":"Orientações de rede; não garante redução de ping.",
 "Melhorar Precisão":"Exercícios e ajustes para melhorar o controle."
 };
-let session=null,adminSecretSession="";
-function deviceId(){let id=localStorage.getItem("sx_device_id");if(!id){id=(crypto.randomUUID?crypto.randomUUID():"sx-"+Date.now()+"-"+Math.random().toString(36).slice(2));localStorage.setItem("sx_device_id",id)}return id}
-async function api(body,adminSecret){const headers={"Content-Type":"application/json"};if(adminSecret)headers["x-admin-secret"]=adminSecret;const res=await fetch(API_URL,{method:"POST",headers,body:JSON.stringify(body)});let data={};try{data=await res.json()}catch{}if(!res.ok)throw new Error(data.error||`Erro HTTP ${res.status}`);return data}
+let session=null,adminSecretSession="",sessionKey="";
+
+function deviceId(){
+ let id=localStorage.getItem("sx_device_id");
+ if(!id){
+  id=(crypto.randomUUID?crypto.randomUUID():"sx-"+Date.now()+"-"+Math.random().toString(36).slice(2));
+  localStorage.setItem("sx_device_id",id);
+ }
+ return id;
+}
+async function api(body,adminSecret){
+ const headers={"Content-Type":"application/json"};
+ if(adminSecret)headers["x-admin-secret"]=adminSecret;
+ const res=await fetch(API_URL,{method:"POST",headers,body:JSON.stringify(body)});
+ let data={};
+ try{data=await res.json()}catch{}
+ if(!res.ok)throw new Error(data.error||`Erro HTTP ${res.status}`);
+ return data;
+}
 function msg(el,text,type="ok"){el.textContent=text;el.className="status "+type}
-function toast(text,type="ok"){const el=$("toast");msg(el,text,type);el.classList.remove("hidden");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.add("hidden"),2800)}
+function toast(text,type="ok"){
+ const el=$("toast");msg(el,text,type);el.classList.remove("hidden");
+ clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.add("hidden"),2800);
+}
 function showOnly(id){["login","admin","app"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
-function showApp(data){session=data;showOnly("app");$("helloText").textContent=`Olá, ${localStorage.getItem("sx_username")||"Jogador"}! Sua KEY foi validada.`;$("typePill").textContent=data.key_type==="exclusive"?"EXCLUSIVA":"NORMAL";const exp=data.expires_at?new Date(data.expires_at).toLocaleString("pt-BR"):"Permanente";$("profileInfo").textContent=`KEY: •••••••••••• | Tipo: ${data.key_type==="exclusive"?"Exclusiva":"Normal"} | Validade: ${exp} | Status: Ativa`;$("username").value=localStorage.getItem("sx_username")||"";$("avatarUrl").value=localStorage.getItem("sx_avatar")||"";renderTools(data.key_type)}
+function showApp(data){
+ session=data;showOnly("app");
+ $("helloText").textContent=`Olá, ${localStorage.getItem("sx_username")||"Jogador"}! Sua KEY foi validada.`;
+ $("typePill").textContent=data.key_type==="exclusive"?"EXCLUSIVA":"NORMAL";
+ const exp=data.expires_at?new Date(data.expires_at).toLocaleString("pt-BR"):"Permanente";
+ $("profileInfo").textContent=`KEY: •••••••••••• | Tipo: ${data.key_type==="exclusive"?"Exclusiva":"Normal"} | Validade: ${exp} | Status: Ativa`;
+ $("username").value=localStorage.getItem("sx_username")||"";
+ $("avatarUrl").value=localStorage.getItem("sx_avatar")||"";
+ renderTools(data.key_type);
+}
 function renderTools(type){
  const names=type==="exclusive"?[...normalTools,...exclusiveTools]:normalTools;
  $("tools").innerHTML="";
@@ -112,29 +140,129 @@ function renderTools(type){
   btn.addEventListener("click",()=>openTool(name));
   div.append(head,p,btn);$("tools").append(div);
  });
-})}
-function openTool(name){if(["Gerador de Sensi","Vin Button","Gerador de HUD"].includes(name)){ $("toolList").classList.add("hidden");$("workspace").classList.remove("hidden");renderWorkspace(name);window.scrollTo({top:0,behavior:"smooth"});return}
-const tips={
-"FPS Boost":"Ferramenta ativada! Feche apps em segundo plano e use gráficos compatíveis. O site não força FPS acima do suportado.",
-"Hz Boost":"Ferramenta ativada! Confira em Configurações > Tela a maior taxa de atualização disponível.",
-"Otimizar Bateria":"Ferramenta ativada! Limite apps em segundo plano e evite jogar com o aparelho muito quente.",
-"Boneco Lento":"Ferramenta ativada! Treine movimentos curtos e consistentes no modo treinamento.",
-"Resfriar GPU":"Ferramenta ativada! Faça uma pausa, retire a capinha e jogue em local ventilado. Não coloque o aparelho na geladeira.",
-"Melhorar Ping":"Ferramenta ativada! Prefira uma rede estável e pause downloads. O ping também depende do servidor.",
-"Melhorar Precisão":"Ferramenta ativada! Treine puxadas curtas e ajuste a sensibilidade gradualmente."
-};toast(tips[name]||"Ferramenta ativada com sucesso!")}
-function renderWorkspace(name){let html="";if(name==="Gerador de Sensi"){html=`<h2>GERADOR DE SENSI</h2><p class="sub">Selecione o sistema, a marca e informe o modelo do aparelho.</p><label>Sistema</label><select id="deviceOS"><option value="">Selecione</option><option value="Android">Android</option><option value="iOS">iOS</option></select><label>Marca</label><select id="deviceBrand"><option value="">Selecione a marca</option>${["Samsung","Motorola","Xiaomi","Redmi","POCO","Realme","Infinix","Tecno","Oppo","Vivo","Asus","OnePlus","Huawei","Apple","Outra"].map(x=>`<option>${x}</option>`).join("")}</select><label>Modelo do celular</label><input id="deviceModel" placeholder="Ex.: Galaxy A55, Redmi Note 13..."><label>Ajuste de mira</label><select id="aimMode"><option>Equilibrada</option><option>Precisão</option></select><button class="btn" id="generateSensi">GERAR SENSIBILIDADE</button><div id="sensiResult" class="result hidden"></div>`}
-if(name==="Vin Button"){html=`<h2>VIN BUTTON</h2><p class="sub">Sugestão de tamanho e posição do botão de tiro.</p><label>Estilo</label><select id="buttonStyle"><option value="equilibrado">Equilibrado</option><option value="precisao">Precisão</option><option value="rapido">Resposta rápida</option></select><label>Tamanho atual do botão (%)</label><input id="buttonSize" type="number" min="1" max="100" placeholder="Ex.: 50"><button class="btn" id="generateButton">GERAR SUGESTÃO</button><div id="buttonResult" class="result hidden"></div>`}
-if(name==="Gerador de HUD"){html=`<h2>GERADOR DE HUD</h2><p class="sub">Escolha seu estilo para receber uma organização sugerida.</p><label>Quantidade de dedos</label><select id="hudFingers"><option value="2">2 dedos</option><option value="3">3 dedos</option><option value="4">4 dedos</option><option value="5">5 dedos</option><option value="6">6 dedos</option></select><label>Estilo</label><select id="hudStyle"><option>Equilibrado</option><option>Agressivo</option><option>Precisão</option></select><button class="btn" id="generateHud">GERAR HUD</button><div id="hudResult" class="result hidden"></div>`}
-$("workspaceContent").innerHTML=html;
-if(name==="Gerador de Sensi")$("generateSensi").onclick=()=>{const os=$("deviceOS").value,brand=$("deviceBrand").value,model=$("deviceModel").value.trim();if(!os||!brand||!model){toast("Selecione o sistema, a marca e informe o modelo.","err");return}const vals=Array.from({length:4},()=>Math.floor(101+Math.random()*100));let result=`Aparelho: ${brand} ${model}\nSistema: ${os}\nModo: ${$("aimMode").value}\nGeral: ${vals[0]}\nPonto vermelho: ${vals[1]}\nMira 2x: ${vals[2]}\nMira 4x: ${vals[3]}`;if(os==="Android")result+=`\nDPI sugerido: ${Math.floor(390+Math.random()*161)}\nBotão de tiro: ${Math.floor(45+Math.random()*11)}%`;else result+=`\nBotão de tiro: ${Math.floor(45+Math.random()*11)}%`;result+="\n\nSugestão inicial: teste no treinamento e ajuste ao seu conforto.";const el=$("sensiResult");el.textContent=result;el.classList.remove("hidden")};
-if(name==="Vin Button")$("generateButton").onclick=()=>{const style=$("buttonStyle").value;const current=Number($("buttonSize").value);if($("buttonSize").value.trim()!==""&&(current<1||current>100||!Number.isFinite(current))){toast("Informe um tamanho entre 1 e 100.","err");return}const base=style==="precisao"?48:style==="rapido"?55:51;const suggested=current?Math.max(1,Math.min(100,Math.round((current+base)/2))):base;const el=$("buttonResult");el.textContent=`Tamanho sugerido: ${suggested}%\nEstilo: ${style}\nPosição: mantenha o botão em uma área confortável para o polegar.\n\nTeste no modo treinamento e ajuste aos poucos.`;el.classList.remove("hidden")};
-if(name==="Gerador de HUD")$("generateHud").onclick=()=>{const fingers=$("hudFingers").value,style=$("hudStyle").value;const el=$("hudResult");el.textContent=`HUD sugerido: ${fingers} dedos\nEstilo: ${style}\n• Botão de tiro: lado direito, em alcance confortável.\n• Mira: próxima ao botão de tiro.\n• Pulo e agachar: separados para evitar toques acidentais.\n• Movimentação: mantenha o joystick livre.\n\nAjuste a posição conforme o tamanho da tela e pratique no treinamento.`;el.classList.remove("hidden")}}
-$("backTools").onclick=()=>{$("workspace").classList.add("hidden");$("toolList").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})};
-$("validateBtn").onclick=async()=>{const key=$("keyInput").value.trim();if(!key){msg($("loginMsg"),"Digite sua KEY.","err");return}$("validateBtn").disabled=true;$("validateBtn").textContent="VALIDANDO...";try{const data=await api({action:"validate",key,device_id:deviceId()});if(!data.valid)throw new Error(data.error||"KEY não validada.");showApp(data)}catch(e){msg($("loginMsg"),e.message,"err")}finally{$("validateBtn").disabled=false;$("validateBtn").textContent="VALIDAR KEY"}};
-$("openAdmin").onclick=()=>{showOnly("admin");$("adminLogin").classList.remove("hidden");$("adminPanel").classList.add("hidden");$("adminMsg").classList.add("hidden")};
+}
+function openTool(name){
+ if(["Gerador de Sensi","Vin Button","Gerador de HUD"].includes(name)){
+  $("toolList").classList.add("hidden");$("workspace").classList.remove("hidden");
+  renderWorkspace(name);window.scrollTo({top:0,behavior:"smooth"});return;
+ }
+ const tips={
+  "FPS Boost":"Ferramenta ativada! Feche apps em segundo plano e use gráficos compatíveis. O site não força FPS acima do suportado.",
+  "Hz Boost":"Ferramenta ativada! Confira em Configurações > Tela a maior taxa de atualização disponível.",
+  "Otimizar Bateria":"Ferramenta ativada! Limite apps em segundo plano e evite jogar com o aparelho muito quente.",
+  "Boneco Lento":"Ferramenta ativada! Treine movimentos curtos e consistentes no modo treinamento.",
+  "Resfriar GPU":"Ferramenta ativada! Faça uma pausa, retire a capinha e jogue em local ventilado. Não coloque o aparelho na geladeira.",
+  "Melhorar Ping":"Ferramenta ativada! Prefira uma rede estável e pause downloads. O ping também depende do servidor.",
+  "Melhorar Precisão":"Ferramenta ativada! Treine puxadas curtas e ajuste a sensibilidade gradualmente."
+ };
+ toast(tips[name]||"Ferramenta ativada com sucesso!");
+}
+function renderWorkspace(name){
+ let html="";
+ if(name==="Gerador de Sensi"){
+  html=`<h2>GERADOR DE SENSI</h2><p class="sub">Selecione o sistema, a marca e informe o modelo do aparelho.</p>
+  <label>Sistema</label><select id="deviceOS"><option value="">Selecione</option><option value="Android">Android</option><option value="iOS">iOS</option></select>
+  <label>Marca</label><select id="deviceBrand"><option value="">Selecione a marca</option>${["Samsung","Motorola","Xiaomi","Redmi","POCO","Realme","Infinix","Tecno","Oppo","Vivo","Asus","OnePlus","Huawei","Apple","Outra"].map(x=>`<option>${x}</option>`).join("")}</select>
+  <label>Modelo do celular</label><input id="deviceModel" placeholder="Ex.: Galaxy A55, Redmi Note 13...">
+  <label>Ajuste de mira</label><select id="aimMode"><option>Equilibrada</option><option>Precisão</option></select>
+  <button class="btn" id="generateSensi">GERAR SENSIBILIDADE</button><div id="sensiResult" class="result hidden"></div>`;
+ }
+ if(name==="Vin Button"){
+  html=`<h2>VIN BUTTON</h2><p class="sub">Sugestão de tamanho e posição do botão de tiro.</p>
+  <label>Estilo</label><select id="buttonStyle"><option value="equilibrado">Equilibrado</option><option value="precisao">Precisão</option><option value="rapido">Resposta rápida</option></select>
+  <label>Tamanho atual do botão (%)</label><input id="buttonSize" type="number" min="1" max="100" placeholder="Ex.: 50">
+  <button class="btn" id="generateButton">GERAR SUGESTÃO</button><div id="buttonResult" class="result hidden"></div>`;
+ }
+ if(name==="Gerador de HUD"){
+  html=`<h2>GERADOR DE HUD</h2><p class="sub">Escolha seu estilo para receber uma organização sugerida.</p>
+  <label>Quantidade de dedos</label><select id="hudFingers"><option value="2">2 dedos</option><option value="3">3 dedos</option><option value="4">4 dedos</option><option value="5">5 dedos</option><option value="6">6 dedos</option></select>
+  <label>Estilo</label><select id="hudStyle"><option>Equilibrado</option><option>Agressivo</option><option>Precisão</option></select>
+  <button class="btn" id="generateHud">GERAR HUD</button><div id="hudResult" class="result hidden"></div>`;
+ }
+ $("workspaceContent").innerHTML=html;
+ if(name==="Gerador de Sensi")$("generateSensi").onclick=()=>{
+  const os=$("deviceOS").value,brand=$("deviceBrand").value,model=$("deviceModel").value.trim();
+  if(!os||!brand||!model){toast("Selecione o sistema, a marca e informe o modelo.","err");return;}
+  const vals=Array.from({length:4},()=>Math.floor(101+Math.random()*100));
+  let result=`Aparelho: ${brand} ${model}\nSistema: ${os}\nModo: ${$("aimMode").value}\nGeral: ${vals[0]}\nPonto vermelho: ${vals[1]}\nMira 2x: ${vals[2]}\nMira 4x: ${vals[3]}`;
+  if(os==="Android")result+=`\nDPI sugerido: ${Math.floor(390+Math.random()*161)}\nBotão de tiro: ${Math.floor(45+Math.random()*11)}%`;
+  else result+=`\nBotão de tiro: ${Math.floor(45+Math.random()*11)}%`;
+  result+="\n\nSugestão inicial: teste no treinamento e ajuste ao seu conforto.";
+  const el=$("sensiResult");el.textContent=result;el.classList.remove("hidden");
+ };
+ if(name==="Vin Button")$("generateButton").onclick=()=>{
+  const style=$("buttonStyle").value,current=Number($("buttonSize").value);
+  if($("buttonSize").value.trim()!==""&&(current<1||current>100||!Number.isFinite(current))){toast("Informe um tamanho entre 1 e 100.","err");return;}
+  const base=style==="precisao"?48:style==="rapido"?55:51;
+  const suggested=current?Math.max(1,Math.min(100,Math.round((current+base)/2))):base;
+  const el=$("buttonResult");el.textContent=`Tamanho sugerido: ${suggested}%\nEstilo: ${style}\nPosição: mantenha o botão em uma área confortável para o polegar.\n\nTeste no modo treinamento e ajuste aos poucos.`;el.classList.remove("hidden");
+ };
+ if(name==="Gerador de HUD")$("generateHud").onclick=()=>{
+  const fingers=$("hudFingers").value,style=$("hudStyle").value;
+  const el=$("hudResult");el.textContent=`HUD sugerido: ${fingers} dedos\nEstilo: ${style}\n• Botão de tiro: lado direito, em alcance confortável.\n• Mira: próxima ao botão de tiro.\n• Pulo e agachar: separados para evitar toques acidentais.\n• Movimentação: mantenha o joystick livre.\n\nAjuste a posição conforme o tamanho da tela e pratique no treinamento.`;el.classList.remove("hidden");
+ };
+}
+$("backTools").onclick=()=>{
+ $("workspace").classList.add("hidden");$("toolList").classList.remove("hidden");
+ window.scrollTo({top:0,behavior:"smooth"});
+};
+
+$("validateBtn").onclick=async()=>{
+ const key=$("keyInput").value.trim();
+ if(!key){msg($("loginMsg"),"Digite sua KEY.","err");return;}
+ $("validateBtn").disabled=true;$("validateBtn").textContent="VALIDANDO...";
+ try{
+  const data=await api({action:"validate",key,device_id:deviceId()});
+  if(!data.valid)throw new Error(data.error||"KEY não validada.");
+  sessionKey=key;showApp(data);
+ }catch(e){msg($("loginMsg"),e.message,"err");}
+ finally{$("validateBtn").disabled=false;$("validateBtn").textContent="VALIDAR KEY";}
+};
+
+$("openAdmin").onclick=()=>{
+ showOnly("admin");$("adminLogin").classList.remove("hidden");
+ $("adminPanel").classList.add("hidden");$("adminMsg").classList.add("hidden");
+};
 $("adminBack").onclick=()=>showOnly("login");
-$("adminEnter").onclick=async()=>{const secret=$("adminSecret").value.trim();if(!secret){msg($("adminMsg"),"Digite a senha administrativa.","err");return}$("adminEnter").disabled=true;try{await api({action:"admin_list"},secret);adminSecretSession=secret;$("adminLogin").classList.add("hidden");$("adminPanel").classList.remove("hidden");await loadKeys()}catch(e){msg($("adminMsg"),e.message,"err")}finally{$("adminEnter").disabled=false}};
-$("createKeyBtn").onclick=async()=>{try{const data=await api({action:"admin_generate",key_type:$("newKeyType").value,duration_hours:Number($("newKeyDuration").value)},adminSecretSession);msg($("createdKey"),"KEY criada:\n"+data.key+"\nCopie e guarde esta KEY.","ok");$("createdKey").classList.remove("hidden");await loadKeys()}catch(e){msg($("createdKey"),e.message,"err");$("createdKey").classList.remove("hidden")}};
-async function loadKeys(){const list=$("keyList");list.textContent="Carregando...";try{const data=await api({action:"admin_list"},adminSecretSession);list.innerHTML="";(data.keys||[]).forEach(k=>{const row=document.createElement("div");row.className="keyrow";const info=document.createElement("div");info.textContent=`Tipo: ${k.key_type} | Duração: ${k.duration_hours===0?"Permanente":k.duration_hours+" h"} | Status: ${k.revoked?"Revogada":k.activated_at?"Ativada":"Disponível"}`;row.append(info);if(!k.revoked){const b=document.createElement("button");b.className="btn danger small";b.textContent="REVOGAR";b.onclick=async()=>{if(!confirm("Revogar esta KEY?"))return;try{await api({action:"admin_revoke",id:k.id},adminSecretSession);await loadKeys()}catch(e){toast(e.message,"err")}};row.append(b)}list.append(row)});if(!(data.keys||[]).length)list.textContent="Nenhuma KEY encontrada."}catch(e){list.textContent=e.message}}
-$("refreshKeys").onclick=loadKeys;$("adminExit").onclick=()=>{adminSecretSe
+$("adminEnter").onclick=async()=>{
+ const secret=$("adminSecret").value.trim();
+ if(!secret){msg($("adminMsg"),"Digite a senha administrativa.","err");return;}
+ $("adminEnter").disabled=true;
+ try{
+  await api({action:"admin_list"},secret);
+  adminSecretSession=secret;$("adminLogin").classList.add("hidden");
+  $("adminPanel").classList.remove("hidden");await loadKeys();
+ }catch(e){msg($("adminMsg"),e.message,"err");}
+ finally{$("adminEnter").disabled=false;}
+};
+$("createKeyBtn").onclick=async()=>{
+ try{
+  const data=await api({action:"admin_generate",key_type:$("newKeyType").value,duration_hours:Number($("newKeyDuration").value)},adminSecretSession);
+  msg($("createdKey"),"KEY criada:\n"+data.key+"\nCopie e guarde esta KEY.","ok");
+  $("createdKey").classList.remove("hidden");await loadKeys();
+ }catch(e){msg($("createdKey"),e.message,"err");$("createdKey").classList.remove("hidden");}
+};
+
+async function keyAction(action,id){
+ const messages={
+  admin_activate:"Ativar esta KEY?",
+  admin_deactivate:"Desativar esta KEY?",
+  admin_revoke:"Revogar esta KEY definitivamente?",
+  admin_delete:"Apagar esta KEY permanentemente?"
+ };
+ if(!confirm(messages[action]))return;
+ try{
+  await api({action,id},adminSecretSession);
+  toast("Operação realizada com sucesso!");await loadKeys();
+ }catch(e){toast(e.message,"err");}
+}
+async function loadKeys(){
+ const list=$("keyList");list.textContent="Carregando...";
+ try{
+  const data=await api({action:"admin_list"},adminSecretSession);
+  list.innerHTML="";
+  (data.keys||[]).forEach(k=>{
+   const row=document.createElement("div");row.className="keyrow";
+   const info=document.createElement("div");
+   const status=k.revoked?"Revogada":k.is_active===false?"Desativada":k.activated_at?"Ativada":"Disponível";
+   info.textCont
