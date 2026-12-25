@@ -25,7 +25,17 @@ label{display:block;color:#b9d2e5;font-size:12px;margin:13px 0 7px}input,select{
 <body>
 <div class="wrap">
   <section id="login">
-    <button class="btn secondary" style="position:fixed;top:10px;right:10px;position:fixed;width:auto;z-index:9999;margin:0;padding:10px 12px;font-size:11px" onclick="document.getElementById('admin').classList.remove('hidden');document.getElementById('login').classList.add('hidden')">SX SENSI ADMIN</button>
+    <div class="brand"><div class="logo">SX</div><h1>SX SENSI</h1><p>ACESSO EXCLUSIVO</p></div>
+    <div class="card">
+      <h2>ACESSO SX SENSI</h2>
+      <p class="sub">Digite sua KEY para validar o acesso às ferramentas.</p>
+      <label for="keyInput">SUA KEY</label><input id="keyInput" placeholder="SX-XXXX-XXXX-XXXX-XXXX" autocomplete="off">
+      <button class="btn" id="validateBtn">VALIDAR KEY</button>
+      <div id="loginMsg" class="status hidden"></div>
+      <p class="sub" style="text-align:center;margin-top:18px">Precisa de ajuda? <a class="link" href="https://discord.gg/Bd6c9VrwSj" target="_blank" rel="noopener">Suporte no Discord</a></p>
+    </div>
+  </section>
+
   <section id="app" class="hidden">
     <div class="top"><strong>SX SENSI</strong><div class="icons">
       <button class="iconbtn" title="Perfil" id="profileBtn">◉</button>
